@@ -23,8 +23,8 @@ public class MixinHooks {
         return !HardcoreRevivalConfig.getActive().allowTeleports && PlayerHardcoreRevivalManager.isKnockedOut(player);
     }
 
-    public static boolean shouldCancelHealing(Player player) {
-        return PlayerHardcoreRevivalManager.isKnockedOut(player);
+    public static boolean shouldCancelHealing(Entity entity) {
+        return entity instanceof Player player && PlayerHardcoreRevivalManager.isKnockedOut(player);
     }
 
     public static boolean shouldCancelFire(Entity entity) {

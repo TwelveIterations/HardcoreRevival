@@ -43,4 +43,11 @@ public class LivingEntityMixin {
             cir.setReturnValue(false);
         }
     }
+
+    @Inject(method = "canHealNaturally()Z", at = @At("HEAD"), cancellable = true)
+    private void canHealNaturally(CallbackInfoReturnable<Boolean> ci) {
+        if (MixinHooks.shouldCancelHealing((Entity) (Object) this)) {
+            ci.setReturnValue(false);
+        }
+    }
 }

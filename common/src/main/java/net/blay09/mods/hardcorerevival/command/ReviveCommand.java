@@ -2,11 +2,12 @@ package net.blay09.mods.hardcorerevival.command;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.blay09.mods.balm.commands.BalmCommands;
 import net.blay09.mods.hardcorerevival.HardcoreRevivalManager;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -24,12 +25,13 @@ public class ReviveCommand {
         BalmCommands.registerPermission(PERMISSION_REVIVE, Permissions.COMMANDS_GAMEMASTER);
 
         dispatcher.register(Commands.literal("revive")
-                .requires(BalmCommands.requirePermission(PERMISSION_REVIVE))
+                // TODO .requires(BalmCommands.requirePermission(PERMISSION_REVIVE))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes((source) -> reviveEntities(source.getSource(), ImmutableList.of(source.getSource().getEntityOrException()), false))
                 .then(Commands.argument("targets", EntityArgument.entities())
                         .executes((source) -> reviveEntities(source.getSource(), EntityArgument.getEntities(source, "targets"), false))
-                        .then(Commands.argument("skipEffects", BoolArgumentType.bool())
-                                .executes((source) -> reviveEntities(source.getSource(), EntityArgument.getEntities(source, "targets"), BoolArgumentType.getBool(source, "skipEffects"))))));
+                        .then(Commands.argument("skipEffects", BooleanArgument.bool())
+                                .executes((source) -> reviveEntities(source.getSource(), EntityArgument.getEntities(source, "targets"), BooleanArgument.getBool(source, "skipEffects"))))));
     }
 
     private static int reviveEntities(CommandSourceStack source, Collection<? extends Entity> targets, boolean skipEffects) {

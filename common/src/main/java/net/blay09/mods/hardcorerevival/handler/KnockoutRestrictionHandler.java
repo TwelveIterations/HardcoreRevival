@@ -1,16 +1,16 @@
 package net.blay09.mods.hardcorerevival.handler;
 
-import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.blay09.mods.balm.platform.event.EventPhases;
 import net.blay09.mods.balm.platform.event.callback.*;
 import net.blay09.mods.hardcorerevival.PlayerHardcoreRevivalManager;
 import net.blay09.mods.hardcorerevival.config.HardcoreRevivalConfig;
-import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.blay09.mods.hardcorerevival.tag.ModBlockTags;
 import net.blay09.mods.hardcorerevival.tag.ModItemTags;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.ParseBox;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -35,28 +35,33 @@ public class KnockoutRestrictionHandler {
         CommandCallback.Before.EVENT.register(KnockoutRestrictionHandler::onCommand);
     }
 
-    public static boolean onCommand(ParseResults<CommandSourceStack> parseResults) {
+    public static boolean onCommand(ParseBox.Result parseResults) {
         if (HardcoreRevivalConfig.getActive().allowCommands) {
             return true;
         }
 
-        final var player = parseResults.getContext().getSource().getPlayer();
-        if (player == null) {
-            return true;
-        }
+        try {
+            final var chain = parseResults.unpack();
+            final var player = chain.getTopContext().getSource().getPlayer();
+            if (player == null) {
+                return true;
+            }
 
-        final var server = player.level().getServer();
-        if (server.isSingleplayer()) {
-            return true;
-        }
+            final var server = player.level().getServer();
+            if (server.isSingleplayer()) {
+                return true;
+            }
 
-        if (server.getPlayerList().isOp(new NameAndId(player.getGameProfile()))) {
-            return true;
-        }
+            if (server.getPlayerList().isOp(new NameAndId(player.getGameProfile()))) {
+                return true;
+            }
 
-        if (PlayerHardcoreRevivalManager.isKnockedOut(player)) {
-            player.sendSystemMessage(Component.translatable("commands.disabled_when_knocked_out").withStyle(ChatFormatting.RED));
-            return false;
+            if (PlayerHardcoreRevivalManager.isKnockedOut(player)) {
+                player.sendSystemMessage(Component.translatable("commands.disabled_when_knocked_out").withStyle(ChatFormatting.RED));
+                return false;
+            }
+        } catch (CommandSyntaxException e) {
+            return true;
         }
 
         return true;

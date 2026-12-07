@@ -26,18 +26,18 @@ public class KnockoutScreen extends Screen {
             Balm.networking().sendToServer(AcceptFateMessage.INSTANCE);
         }).pos(width / 2 - 100, height / 2 - 30).size(200, 20).build();
         buttonDie.active = false;
-        buttonDie.visible = HardcoreRevivalConfig.getActive().allowAcceptingFate;
+        buttonDie.setVisible(HardcoreRevivalConfig.getActive().allowAcceptingFate);
         addRenderableWidget(buttonDie);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         if (buttonDie != null) {
             final var client = Minecraft.getInstance();
             if (client.player != null) {
-                enableButtonTimer += partialTicks;
+                enableButtonTimer += graphics.partialTicks();
                 if (enableButtonTimer >= 40) {
                     buttonDie.active = true;
                     buttonDie.setMessage(Component.translatable("gui.hardcorerevival.die", ""));
@@ -49,13 +49,13 @@ public class KnockoutScreen extends Screen {
                     buttonDie.setMessage(Component.translatable("gui.hardcorerevival.die", "."));
                 }
 
-                GuiHelper.renderKnockedOutTitle(guiGraphics, width);
-                GuiHelper.renderDeathTimer(guiGraphics, width, height, HardcoreRevivalClient.isBeingRescued());
+                GuiHelper.renderKnockedOutTitle(graphics, width);
+                GuiHelper.renderDeathTimer(graphics, width, height, HardcoreRevivalClient.isBeingRescued());
 
                 final var closeDeathScreenText = Component.translatable("gui.hardcorerevival.close_death_screen");
-                guiGraphics.centeredText(client.font, closeDeathScreenText, width / 2, height / 2 + 25, 0xFFFFFFFF);
+                graphics.centeredText(client.font, closeDeathScreenText, width / 2, height / 2 + 25, 0xFFFFFFFF);
             } else {
-                buttonDie.visible = false;
+                buttonDie.setVisible(false);
             }
         }
     }

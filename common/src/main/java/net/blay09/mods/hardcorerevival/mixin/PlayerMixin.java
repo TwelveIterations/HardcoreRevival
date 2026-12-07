@@ -6,10 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public class PlayerMixin {
@@ -25,14 +22,6 @@ public class PlayerMixin {
             return Vec3.ZERO;
         }
         return pTravelVector;
-    }
-
-    @Inject(method = "isHurt()Z", at = @At("HEAD"), cancellable = true)
-    private void isHurt(CallbackInfoReturnable<Boolean> ci) {
-        Player entity = (Player) (Object) this;
-        if (MixinHooks.shouldCancelHealing(entity)) {
-            ci.setReturnValue(false);
-        }
     }
 
 }

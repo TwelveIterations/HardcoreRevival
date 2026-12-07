@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.CommandDispatcher;
 import net.blay09.mods.balm.commands.BalmCommands;
 import net.blay09.mods.hardcorerevival.HardcoreRevivalManager;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -22,7 +23,8 @@ public class KnockoutCommand {
         BalmCommands.registerPermission(PERMISSION_KNOCKOUT, Permissions.COMMANDS_GAMEMASTER);
 
         dispatcher.register(Commands.literal("knockout")
-                .requires(BalmCommands.requirePermission(PERMISSION_KNOCKOUT))
+                // TODO .requires(BalmCommands.requirePermission(PERMISSION_KNOCKOUT))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes((source) -> knockoutPlayers(source.getSource(), ImmutableList.of(source.getSource().getPlayerOrException())))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .executes((source) -> knockoutPlayers(source.getSource(), EntityArgument.getPlayers(source, "targets")))));
